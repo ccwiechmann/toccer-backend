@@ -1,7 +1,0 @@
-<root>
-  <facet id="jpt.jaxb">
-    <node name="classgen">
-      <attribute name="package" value="io.ccw.toccer.backend.generated"/>
-    </node>
-  </facet>
-</root>
