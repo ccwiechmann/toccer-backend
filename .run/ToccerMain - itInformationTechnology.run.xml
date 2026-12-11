@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="ToccerMain - itInformationTechnology" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="io.ccw.toccer.backend.ToccerMain" />
+    <module name="toccer-backend" />
+    <option name="PROGRAM_PARAMETERS" value="-i &quot;src/main/resources/config/itInformationTechnology.xml&quot; -o &quot;L://output.odt&quot;" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
