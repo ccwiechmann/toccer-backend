@@ -106,8 +106,11 @@ public class OdtExporter {
 
         int counter = 0;
         for (final String category : categories) {
-            builderContentXml.append(
-                    getXmlFile("odt/odtCategory.xml.template").replace("{category}", category));
+            // No category heading when the source provides no real categories.
+            if (StringUtils.isNotBlank(category)) {
+                builderContentXml.append(
+                        getXmlFile("odt/odtCategory.xml.template").replace("{category}", category));
+            }
 
             final List<TocEntry> entries = new ArrayList<>(entriesByCategory.get(category));
             Collections.sort(entries);

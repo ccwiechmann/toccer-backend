@@ -1,5 +1,6 @@
 package io.ccw.toccer.backend.odt;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -79,5 +80,21 @@ class OdtExporterTest {
 
         final String content = readPart(export(Map.of("CAT", List.of(second, first))), "content.xml");
         assertTrue(content.indexOf("First") < content.indexOf("Second"), "smaller page number should come first (5 before 30)");
+    }
+
+    @Test
+    void blankCategoryRendersNoHeading() throws Exception {
+        final TocEntry entry = new TocEntry(0);
+        entry.setTitle("Front Matter");
+        entry.setPage("1");
+
+        final String named = readPart(export(Map.of("MYCAT", List.of(entry))), "content.xml");
+        assertTrue(named.contains("text:style-name=\"Contents_20_1\""),
+                "sanity: a real category renders its heading paragraph");
+
+        final String blank = readPart(export(Map.of("", List.of(entry))), "content.xml");
+        assertTrue(blank.contains("Front Matter"), "entry is still rendered without a category");
+        assertFalse(blank.contains("text:style-name=\"Contents_20_1\""),
+                "no category heading paragraph is emitted for a blank category");
     }
 }
