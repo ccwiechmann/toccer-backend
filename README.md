@@ -98,6 +98,10 @@ main building blocks are:
 - **Labels** — `labelNameOfPublication`, `labelToc`, `labelIssuePage` for the
   ODT output.
 - **`sortCategories`** — whether categories are sorted alphabetically.
+- **`requestIntervalMs`** — optional request pacing: the minimum number of
+  milliseconds between HTTP requests, plus a random jitter of up to 25 % of
+  that interval. Intended for publishers with bot protection (e.g. Springer
+  Nature); omit it for sites without such protection.
 - **Replacements** — `emptyCategoryReplacements` and
   `manualVolumeReplacement` for correcting or back-filling extracted values.
 

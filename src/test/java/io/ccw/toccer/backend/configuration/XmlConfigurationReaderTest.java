@@ -17,6 +17,7 @@ import org.junit.jupiter.api.io.TempDir;
 import io.ccw.toccer.backend.configuration.XmlConfigurationReader.XpathResolvableResult;
 import io.ccw.toccer.backend.generated.NumberStrategy;
 import io.ccw.toccer.backend.model.ToccerSettings;
+import io.ccw.toccer.backend.xpath.HttpPageFetcher;
 import io.ccw.toccer.backend.xpath.XPathResolver;
 
 class XmlConfigurationReaderTest {
@@ -37,6 +38,7 @@ class XmlConfigurationReaderTest {
     @AfterEach
     void tearDown() {
         XPathResolver.setFetcher(null);
+        HttpPageFetcher.setRequestIntervalMs(0);
     }
 
     private Path writeConfig(String body) throws Exception {
@@ -237,6 +239,24 @@ class XmlConfigurationReaderTest {
         reader.getFinalSites();
         assertEquals("Elektor Magazin 7/2023", reader.getVolumeReplacement("7/2023"));
         assertEquals("8/2023", reader.getVolumeReplacement("8/2023"));
+    }
+
+    @Test
+    void requestIntervalMsFromConfigReachesTheHttpFetcher() throws Exception {
+        pointSettingsTo(writeConfig("""
+                <tns:xpath>
+                    <tns:expressionWithReplaces>//html:ul[@id='links']/html:li[{0}]/html:a/@href</tns:expressionWithReplaces>
+                    <tns:strategy xsi:type="tns:numberStrategy">
+                        <tns:from>1</tns:from>
+                        <tns:to>1</tns:to>
+                    </tns:strategy>
+                </tns:xpath>
+                """, "", """
+                     <tns:requestIntervalMs>1000</tns:requestIntervalMs>
+                 """));
+        final XmlConfigurationReader reader = new XmlConfigurationReader(settings);
+        reader.getFinalSites();
+        assertEquals(1000, HttpPageFetcher.getRequestIntervalMs());
     }
 
 }

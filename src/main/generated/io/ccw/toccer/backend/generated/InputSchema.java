@@ -32,6 +32,7 @@ import jakarta.xml.bind.annotation.XmlType;
  *         <element name="labelIssuePage" type="{http://www.w3.org/2001/XMLSchema}string"/>
  *         <element name="urlSuffix" type="{http://www.w3.org/2001/XMLSchema}string" minOccurs="0"/>
  *         <element name="sortCategories" type="{http://www.w3.org/2001/XMLSchema}boolean" minOccurs="0"/>
+ *         <element name="requestIntervalMs" type="{http://www.w3.org/2001/XMLSchema}int" minOccurs="0"/>
  *         <element name="emptyCategoryReplacements" minOccurs="0">
  *           <complexType>
  *             <complexContent>
@@ -68,6 +69,7 @@ import jakarta.xml.bind.annotation.XmlType;
     "labelIssuePage",
     "urlSuffix",
     "sortCategories",
+    "requestIntervalMs",
     "emptyCategoryReplacements",
     "manualVolumeReplacement"
 })
@@ -95,6 +97,7 @@ public class InputSchema {
     protected String labelIssuePage;
     protected String urlSuffix;
     protected Boolean sortCategories;
+    protected Integer requestIntervalMs;
     protected InputSchema.EmptyCategoryReplacements emptyCategoryReplacements;
     protected List<ManualVolumeReplacement> manualVolumeReplacement;
 
@@ -408,6 +411,30 @@ public class InputSchema {
      */
     public void setSortCategories(Boolean value) {
         this.sortCategories = value;
+    }
+
+    /**
+     * Gets the value of the requestIntervalMs property.
+     * 
+     * @return
+     *     possible object is
+     *     {@link Integer }
+     *     
+     */
+    public Integer getRequestIntervalMs() {
+        return requestIntervalMs;
+    }
+
+    /**
+     * Sets the value of the requestIntervalMs property.
+     * 
+     * @param value
+     *     allowed object is
+     *     {@link Integer }
+     *     
+     */
+    public void setRequestIntervalMs(Integer value) {
+        this.requestIntervalMs = value;
     }
 
     /**

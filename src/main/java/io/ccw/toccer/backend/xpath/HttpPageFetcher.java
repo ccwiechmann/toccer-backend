@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.concurrent.TimeUnit;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,12 +24,37 @@ import org.slf4j.LoggerFactory;
  * re-handshaking for every page. A 10 minute timeout is applied so a hanging
  * host cannot block the whole run.
  * </p>
+ *
+ * <p>
+ * When the input XML sets {@code requestIntervalMs}, consecutive requests are
+ * paced: each request waits at least that many milliseconds (plus a random
+ * jitter of up to 25 % of the interval) since the previous one started. This
+ * keeps bursts of fast requests away from publishers with bot protection,
+ * such as Springer Nature.
+ * </p>
  */
 public final class HttpPageFetcher implements PageFetcher {
 
     private static final Logger LOG = LoggerFactory.getLogger(HttpPageFetcher.class);
     private static final Duration TIMEOUT = Duration.ofMinutes(10);
-    private static final HttpClient CLIENT = HttpClient.newHttpClient();
+    // Optional request pacing, configured per input XML via the optional
+    // <requestIntervalMs> element. Publishers with bot protection answer
+    // bursts of fast requests with challenge pages or blocks. Keeping at
+    // least this many milliseconds between the starts of consecutive
+    // requests (plus a random jitter of up to 25 % of the interval, so the
+    // pattern does not look machine-made) avoids tripping that protection.
+    // 0 (the default, and the value when the element is absent) disables
+    // pacing entirely.
+    private static volatile int requestIntervalMs = 0;
+    private static final int JITTER_DIVISOR = 4;
+    private static long lastRequestStartedAtNanos = 0L;
+    // Follow HTTP redirects: the JDK default (newHttpClient) does not, and
+    // journals such as De Gruyter now redirect www.degruyter.com to
+    // www.degruyterbrill.com. NORMAL is used so a redirect that would
+    // downgrade HTTPS to HTTP is not followed.
+    private static final HttpClient CLIENT = HttpClient.newBuilder()
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
 
     @Override
     public String fetch(PageRequest request) throws Exception {
@@ -46,9 +73,60 @@ public final class HttpPageFetcher implements PageFetcher {
             builder.GET();
         }
 
+        awaitRequestSlot();
         LOG.debug("Fetching {} -> {}", (request.isPost() ? "POST" : "GET"), request.getUrl());
         final HttpResponse<byte[]> response = CLIENT.send(builder.build(), BodyHandlers.ofByteArray());
         return new String(response.body(), StandardCharsets.UTF_8);
+    }
+
+    /**
+     * Configures the minimum interval between the starts of consecutive HTTP
+     * requests. Every request additionally waits a random jitter of up to
+     * 25 % of this interval, so the request pattern does not look
+     * machine-made. Values below 1 disable pacing (the default for
+     * publications without a {@code requestIntervalMs} element in their
+     * input XML).
+     *
+     * @param intervalMs the minimum milliseconds between requests; negative
+     *        values are treated as 0 (pacing disabled)
+     */
+    public static void setRequestIntervalMs(final int intervalMs) {
+        requestIntervalMs = Math.max(0, intervalMs);
+    }
+
+    /**
+     * @return the configured minimum interval between requests in
+     *         milliseconds; 0 means pacing is disabled
+     */
+    public static int getRequestIntervalMs() {
+        return requestIntervalMs;
+    }
+
+    /**
+     * Blocks until the next request slot is free: at least
+     * {@code requestIntervalMs} milliseconds (plus a random jitter of up to
+     * 25 % of the interval) must have passed since the previous request
+     * started. Does nothing while pacing is disabled or before the first
+     * request of the run.
+     */
+    static void awaitRequestSlot() throws InterruptedException {
+        synchronized (HttpPageFetcher.class) {
+            final int intervalMs = requestIntervalMs;
+            if (intervalMs < 1 || lastRequestStartedAtNanos == 0L) {
+                lastRequestStartedAtNanos = System.nanoTime();
+                return;
+            }
+            final long intervalNanos = TimeUnit.MILLISECONDS.toNanos(intervalMs);
+            final long jitterNanos = ThreadLocalRandom.current().nextLong(intervalNanos / JITTER_DIVISOR + 1);
+            final long nextSlotNanos = lastRequestStartedAtNanos + intervalNanos + jitterNanos;
+            final long waitNanos = nextSlotNanos - System.nanoTime();
+            if (waitNanos > 0L) {
+                LOG.debug("Request pacing: waiting {} ms before the next request",
+                        TimeUnit.NANOSECONDS.toMillis(waitNanos));
+                Thread.sleep(TimeUnit.NANOSECONDS.toMillis(waitNanos));
+            }
+            lastRequestStartedAtNanos = System.nanoTime();
+        }
     }
 
     /**

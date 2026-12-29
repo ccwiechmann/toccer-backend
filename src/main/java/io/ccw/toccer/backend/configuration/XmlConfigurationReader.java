@@ -18,6 +18,7 @@ import javax.xml.transform.stream.StreamSource;
 import javax.xml.validation.SchemaFactory;
 import javax.xml.xpath.XPathExpressionException;
 
+import io.ccw.toccer.backend.xpath.HttpPageFetcher;
 import io.ccw.toccer.backend.xpath.Source;
 
 import org.apache.commons.lang3.StringEscapeUtils;
@@ -110,6 +111,10 @@ public class XmlConfigurationReader {
             baseHtml = configuration.getBaseUrl();
             urlSuffix = StringEscapeUtils.unescapeXml(configuration.getUrlSuffix());
             settings.setSortCategories(configuration.isSortCategories());
+            final Integer requestIntervalMs = configuration.getRequestIntervalMs();
+            if (requestIntervalMs != null) {
+                HttpPageFetcher.setRequestIntervalMs(requestIntervalMs);
+            }
             emptyCategoryReplacements = configuration.getEmptyCategoryReplacements();
             volumeReplacements = configuration.getManualVolumeReplacement();
             if (urlSuffix == null) {
