@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tns:inputSchema
+	xmlns:tns="http://www.ccw.io/toccer-backend/inputSchema"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.ccw.io/toccer-backend/inputSchema ../inputSchema.xsd ">
+	<tns:xpath>
+		<tns:expressionWithReplaces>//html:ul[@class="issues"]/html:li[{0}]/html:a/@href</tns:expressionWithReplaces>
+		<tns:strategy xsi:type="tns:countStrategy">
+			<tns:xpath>count(//html:ul[@class="issues"]/html:li)</tns:xpath>
+		</tns:strategy>
+		<tns:next>
+			<tns:strategy xsi:type="tns:multiDataOnOnePageCountStrategy">
+				<tns:maxXpath>count(//html:ul[@class="articles"]/html:li)</tns:maxXpath>
+				<tns:categoryForEachEntry>true</tns:categoryForEachEntry>
+				<tns:titleForEachEntry>true</tns:titleForEachEntry>
+			</tns:strategy>
+		</tns:next>
+	</tns:xpath>
+	<tns:titleXpath>normalize-space((//html:ul[@class="articles"]/html:li)[{0}]//html:span[@class="title"])</tns:titleXpath>
+	<tns:authorXpath>normalize-space((//html:ul[@class="articles"]/html:li)[{0}]//html:span[@class="authors"])</tns:authorXpath>
+	<tns:volumeXpath>normalize-space(//html:h1[@class="designation"])</tns:volumeXpath>
+	<tns:categoryXpath>normalize-space((//html:ul[@class="articles"]/html:li)[{0}]//html:span[@class="category"])</tns:categoryXpath>
+	<tns:startingHtmlPage>http://127.0.0.1:8799/entwickler-magazin-2025/index.html</tns:startingHtmlPage>
+	<tns:baseUrl>http://127.0.0.1:8799/entwickler-magazin-2025/</tns:baseUrl>
+	<tns:labelNameOfPublication>Entwickler Magazin, 2025</tns:labelNameOfPublication>
+	<tns:labelToc>Inhaltsverzeichnis</tns:labelToc>
+	<tns:labelIssuePage>Ausgabe</tns:labelIssuePage>
+	<tns:sortCategories>true</tns:sortCategories>
+</tns:inputSchema>
