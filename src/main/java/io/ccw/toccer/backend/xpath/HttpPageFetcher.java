@@ -1,5 +1,7 @@
 package io.ccw.toccer.backend.xpath;
 
+import java.net.CookieManager;
+import java.net.CookiePolicy;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
@@ -52,8 +54,17 @@ public final class HttpPageFetcher implements PageFetcher {
     // journals such as De Gruyter now redirect www.degruyter.com to
     // www.degruyterbrill.com. NORMAL is used so a redirect that would
     // downgrade HTTPS to HTTP is not followed.
+    // Cookies: Springer Nature answers requests that do not persist cookies
+    // across its redirect chain (link.springer.com -> idp.springer.com ->
+    // back) with a "cookies_not_supported" challenge page instead of the
+    // journal page. A CookieManager makes the client store Set-Cookie values
+    // from every hop and replay them on the following requests, which is
+    // what a browser does and what the challenge expects. ACCEPT_ALL is used
+    // because the default policy (ACCEPT_ORIGINAL_SERVER) would discard the
+    // cookies set by the intermediate idp.springer.com host.
     private static final HttpClient CLIENT = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NORMAL)
+            .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
             .build();
 
     @Override
