@@ -15,7 +15,11 @@
 			</tns:strategy>
 			<tns:cachedXpathResult>
 				<tns:name>issueNumber</tns:name>
-				<tns:xpath>substring-after(substring-after(//html:meta[contains(@property, 'og:title')]/@content, ', '), ' ')</tns:xpath>
+				<!-- Die Ausgabe-Listing-Seiten tragen den Ausgabe-Header als
+				     <h2>Volume NN, Issue N</h2> (Klasse
+				     app-journal-latest-issue__heading); citation_issue gibt es
+				     nur auf Artikel-Seiten, hier also nicht verwertbar. -->
+				<tns:xpath>substring-after((//html:h2[contains(., 'Issue ')])[1], 'Issue ')</tns:xpath>
 			</tns:cachedXpathResult>
 		</tns:next>
 	</tns:xpath>
