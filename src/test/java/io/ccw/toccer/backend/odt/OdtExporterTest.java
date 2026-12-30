@@ -97,4 +97,68 @@ class OdtExporterTest {
         assertFalse(blank.contains("text:style-name=\"Contents_20_1\""),
                 "no category heading paragraph is emitted for a blank category");
     }
+
+    @Test
+    void valueColumnWidthFollowsLongestValue() throws Exception {
+        final TocEntry narrow = new TocEntry(0);
+        narrow.setTitle("Narrow");
+        narrow.setPage("3");
+        narrow.setCategory("CAT");
+        final TocEntry wide = new TocEntry(1);
+        wide.setTitle("Wide");
+        wide.setVolume("10");
+        wide.setPage("1234");
+        wide.setCategory("CAT");
+
+        final String styles = readPart(export(Map.of("CAT", List.of(narrow, wide))), "styles.xml");
+        // est("10, 1234") = 6 digits + comma + space = 1.33 cm
+        // -> 16.0 - 1.33 - 0.25 = 14.42 cm -> rounded to "14.4cm"
+        assertTrue(styles.contains("style:position=\"14.4cm\""),
+                "tab stop must leave room for the widest value in the document");
+        assertFalse(styles.contains("14.695cm"), "static template width must not leak into exports");
+    }
+
+    @Test
+    void longTitleBreaksSoValueStaysWithIt() throws Exception {
+        final StringBuilder longTitle = new StringBuilder();
+        for (int i = 0; i < 10; i++) {
+            longTitle.append("Research Article About Distributed Systems ");
+        }
+        final TocEntry longEntry = new TocEntry(0);
+        longEntry.setTitle(longTitle.toString());
+        longEntry.setPage("123");
+        longEntry.setCategory("CAT");
+        final TocEntry shortEntry = new TocEntry(1);
+        shortEntry.setTitle("Short Title");
+        shortEntry.setPage("7");
+        shortEntry.setCategory("CAT");
+
+        final String content = readPart(export(Map.of("CAT", List.of(longEntry, shortEntry))), "content.xml");
+        assertTrue(content.contains("<text:line-break/>"),
+                "a title too wide for one line must carry an explicit break");
+        final int start = content.lastIndexOf("<text:p text:style-name=\"P8\">",
+                content.indexOf("Short Title"));
+        final String shortParagraph = content.substring(start, content.indexOf("Short Title"));
+        assertFalse(shortParagraph.contains("<text:line-break/>"), "a short title must not be broken");
+        assertTrue(content.contains("123"), "the value must still be rendered after the breaks");
+    }
+
+    @Test
+    void keepTogetherProtectsAuthorEntryAndCategoryBlocks() throws Exception {
+        final TocEntry entry = new TocEntry(0);
+        entry.setTitle("My Article");
+        entry.setAuthor("Alice");
+        entry.setPage("12");
+        entry.setCategory("Science");
+
+        final Path odt = export(Map.of("SCIENCE", List.of(entry)));
+        final String content = readPart(odt, "content.xml");
+        final String styles = readPart(odt, "styles.xml");
+        assertTrue(content.contains("fo:keep-together=\"always\" fo:keep-with-next=\"always\""),
+                "author style must keep itself together and with its entry");
+        assertTrue(content.contains("fo:keep-together=\"always\""),
+                "entry style must keep its own lines together");
+        assertTrue(styles.contains("fo:keep-with-next=\"always\""),
+                "category heading must keep with the first entry");
+    }
 }
