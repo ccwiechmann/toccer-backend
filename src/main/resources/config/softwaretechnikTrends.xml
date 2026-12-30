@@ -5,7 +5,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.ccw.io/toccer-backend/inputSchema ../inputSchema.xsd ">
 	<tns:xpath>
-		<tns:expressionWithReplaces>'band/band-43-heft-{0}'</tns:expressionWithReplaces>
+		<tns:expressionWithReplaces>'band/band-45-heft-{0}'</tns:expressionWithReplaces>
 		<tns:strategy xsi:type="tns:numberStrategy">
 			<tns:from>1</tns:from>
 			<tns:to>4</tns:to>
@@ -19,7 +19,7 @@
 		</tns:next>
 	</tns:xpath>
 
-	<tns:titleXpath>normalize-space(string-join(tokenize((  //html:a[contains(@href, '.pdf')]/parent::*)[{0}]/text()[1]   , 'S\.')[position()&lt;last()], 'S.'))</tns:titleXpath>
+	<tns:titleXpath>normalize-space(string-join(tokenize(replace((  //html:a[contains(@href, '.pdf')]/parent::*)[{0}]/text()[1], '^([^:]+: *)', ''), 'S\.')[position()&lt;last()], 'S.'))</tns:titleXpath>
 	<tns:authorXpath>normalize-space(substring-before((//html:a[contains(@href, '.pdf')])[{0}]/parent::*/text()[1] | (//html:a[contains(@href, '.pdf')])[{0}]/parent::*/text()[1][normalize-space()], ':'))</tns:authorXpath>
 	
 	<tns:pageXpath>normalize-space(substring-before(concat(substring-before(tokenize((//html:a[contains(@href, '.pdf')]/parent::*)[{0}], 'S\.')[last()], ' PDF'), '-'), '-'))</tns:pageXpath>
@@ -27,7 +27,7 @@
 	<tns:categoryXpath>normalize-space((//html:a[contains(@href, '.pdf')]/parent::*)[{0}]/text()/ancestor::html:li[html:strong]/html:strong/text())</tns:categoryXpath>
 	<tns:startingHtmlPage>https://fb-swt.gi.de/publikationen/softwaretechnik-trends/</tns:startingHtmlPage>
 	<tns:baseUrl>https://fb-swt.gi.de/publikationen/softwaretechnik-trends/</tns:baseUrl>
-	<tns:labelNameOfPublication>Softwaretechnik-Trends, Band 43</tns:labelNameOfPublication>
+	<tns:labelNameOfPublication>Softwaretechnik-Trends, Band 45</tns:labelNameOfPublication>
 	<tns:labelToc>Inhaltsverzeichnis</tns:labelToc>
 	<tns:labelIssuePage>Ausgabe, Seite</tns:labelIssuePage>
 	<tns:sortCategories>false</tns:sortCategories>

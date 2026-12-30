@@ -4,40 +4,67 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.ccw.io/toccer-backend/inputSchema ../inputSchema.xsd ">
 	<tns:xpath>
-		<tns:expressionWithReplaces>//html:div[contains(@class, 'elementor-widget-wrap')][html:div[html:div[html:h2[contains(text(), '2023')]]]]//html:div[contains(@class, 'trx_addons_column-1_3')][{0}]//html:a[contains(@rel, 'bookmark')]/@href</tns:expressionWithReplaces>
-		<tns:strategy xsi:type="tns:countStrategy">
-			<tns:xpath>count(//html:div[contains(@class, 'elementor-widget-wrap')][html:div[html:div[html:h2[contains(text(), '2023')]]]]//html:div[contains(@class, 'trx_addons_column-1_3')]//html:a[contains(@rel, 'bookmark')]/@href)</tns:xpath>
+		<tns:strategy xsi:type="tns:fixedPostUrlStrategy">
+			<tns:headers>User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36</tns:headers>
+			<tns:headers>Accept: application/json</tns:headers>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-01-01,until-pub-date:2025-01-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-02-01,until-pub-date:2025-02-28&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-03-01,until-pub-date:2025-03-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-04-01,until-pub-date:2025-04-30&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-05-01,until-pub-date:2025-05-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-06-01,until-pub-date:2025-06-30&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-07-01,until-pub-date:2025-07-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-08-01,until-pub-date:2025-08-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-09-01,until-pub-date:2025-09-30&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-10-01,until-pub-date:2025-10-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-11-01,until-pub-date:2025-11-30&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
+			<tns:fixedUrls>
+				<tns:url>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-12-01,until-pub-date:2025-12-31&amp;rows=1000&amp;sort=published</tns:url>
+			</tns:fixedUrls>
 		</tns:strategy>
 		<tns:next>
-			<tns:expressionWithReplaces>concat('https://ieeexplore.ieee.org/rest/search/pub/5/issue/', substring-before(substring-after(//html:section[1]//html:a[contains(@href, 'isnumber')]/@href, 'isnumber='), '&amp;'), '/toc')</tns:expressionWithReplaces>
-			<tns:strategy xsi:type="tns:numberStrategy">
+			<tns:strategy xsi:type="tns:multiDataOnOnePageCountStrategy">
 				<tns:json>true</tns:json>
-				<tns:post>true</tns:post>
-				<tns:postContent>concat('{"isnumber":"', substring-before(substring-after(//html:section[1]//html:a[contains(@href, 'isnumber')]/@href, 'isnumber='), '&amp;'), '","punumber":"5","sortType":"vol-only-seq"}')</tns:postContent>
-				<tns:headers>Origin: https://ieeexplore.ieee.org</tns:headers>
-				<tns:from>1</tns:from>
-				<tns:to>1</tns:to>
+				<tns:maxXpath>count(//html:div[@class="items"]/html:div[@class="json_object"])</tns:maxXpath>
+				<tns:categoryForEachEntry>true</tns:categoryForEachEntry>
+				<tns:titleForEachEntry>true</tns:titleForEachEntry>
 			</tns:strategy>
-			<tns:next>
-				<tns:strategy xsi:type="tns:multiDataOnOnePageCountStrategy">
-					<tns:maxXpath>count(//html:div[@class="records"]/html:div[@class="json_object"])</tns:maxXpath>
-					<tns:categoryForEachEntry>true</tns:categoryForEachEntry>
-					<tns:titleForEachEntry>true</tns:titleForEachEntry>
-				</tns:strategy>
-			</tns:next>
 		</tns:next>
 	</tns:xpath>
 
-	<tns:titleXpath>normalize-space(//html:div[@class="records"]/html:div[@class="json_object"][{0}]/html:div[@class="articleTitle"]/text())</tns:titleXpath>
-	<tns:authorXpath>string-join(//html:div[@class="records"]/html:div[@class="json_object"][{0}]/html:div[@class="authors"]//html:div[@class="preferredName"]/text(), ', ')</tns:authorXpath>
-	<tns:pageXpath>normalize-space(//html:div[@class="records"]/html:div[@class="json_object"][{0}]/html:div[@class="startPage"]/text())</tns:pageXpath>
-	<tns:volumeXpath>normalize-space(//html:div[@class="records"]/html:div[@class="json_object"][{0}]/html:div[@class="issue"]/text())</tns:volumeXpath>
-	<tns:categoryXpath>normalize-space(//html:div[@class="records"]/html:div[@class="json_object"][{0}]/html:div[@class="subjectCategories"]/text())</tns:categoryXpath>
+	<tns:titleXpath>normalize-space(//html:div[@class="items"]/html:div[@class="json_object"][{0}]/html:div[@class="title"])</tns:titleXpath>
+	<tns:authorXpath>string-join(//html:div[@class="items"]/html:div[@class="json_object"][{0}]/html:div[@class="author"]//html:div[@class="family"]/text(), ', ')</tns:authorXpath>
+	<tns:pageXpath>substring-before(//html:div[@class="items"]/html:div[@class="json_object"][{0}]/html:div[@class="page"], '-')</tns:pageXpath>
+	<tns:volumeXpath>normalize-space(//html:div[@class="items"]/html:div[@class="json_object"][{0}]/html:div[@class="issue"])</tns:volumeXpath>
+	<tns:categoryXpath>normalize-space(//html:div[@class="items"]/html:div[@class="json_object"][{0}]/html:div[@class="subject"])</tns:categoryXpath>
 
-	<tns:startingHtmlPage>https://proceedingsoftheieee.ieee.org/journal/past-issues/</tns:startingHtmlPage>
+	<tns:startingHtmlPage>https://api.crossref.org/works?filter=issn:0018-9219,from-pub-date:2025-01-01,until-pub-date:2025-01-31&amp;rows=1000&amp;sort=published</tns:startingHtmlPage>
 	<tns:baseUrl />
-	<tns:labelNameOfPublication>Proceedings of the IEEE, Volume 111</tns:labelNameOfPublication>
+	<tns:labelNameOfPublication>Proceedings of the IEEE, Volume 113</tns:labelNameOfPublication>
 	<tns:labelToc>Table of Contents</tns:labelToc>
 	<tns:labelIssuePage>Issue, Page</tns:labelIssuePage>
 	<tns:sortCategories>false</tns:sortCategories>
+	<tns:requestIntervalMs>2000</tns:requestIntervalMs>
 </tns:inputSchema>

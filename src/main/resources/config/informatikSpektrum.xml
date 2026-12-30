@@ -4,12 +4,12 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://www.ccw.io/toccer-backend/inputSchema ../inputSchema.xsd ">
 	<tns:xpath>
-		<tns:expressionWithReplaces>//html:li[html:h2[html:span[contains(text(), 'Volume 46')]]]/html:ul/html:li[{0}]/html:a/@href</tns:expressionWithReplaces>
+		<tns:expressionWithReplaces>//html:li[html:h2[html:span[contains(text(), 'Volume 48')]]]/html:ul/html:li[{0}]/html:a/@href</tns:expressionWithReplaces>
 		<tns:strategy xsi:type="tns:countStrategy">
-			<tns:xpath>count(//html:li[html:h2[html:span[contains(text(), 'Volume 46')]]]/html:ul/html:li)</tns:xpath>
+			<tns:xpath>count(//html:li[html:h2[html:span[contains(text(), 'Volume 48')]]]/html:ul/html:li)</tns:xpath>
 		</tns:strategy>
 		<tns:next>
-			<tns:expressionWithReplaces>substring-after(//html:li[html:article[contains(@class, 'app-card-open')]][{0}]//html:a/@href, 'https://link.springer.com')</tns:expressionWithReplaces>
+			<tns:expressionWithReplaces>replace(//html:li[html:article[contains(@class, 'app-card-open')]][{0}]//html:a/@href, '^https?://[^/]+', '')</tns:expressionWithReplaces>
 			<tns:strategy xsi:type="tns:countStrategy">
 				<tns:xpath>count(//html:article[contains(@class, 'app-card-open')])</tns:xpath>
 			</tns:strategy>
@@ -32,8 +32,9 @@
 
 	<tns:startingHtmlPage>https://link.springer.com/journal/287/volumes-and-issues</tns:startingHtmlPage>
 	<tns:baseUrl>https://link.springer.com</tns:baseUrl>
-	<tns:labelNameOfPublication>Informatik-Spektrum, Band 46</tns:labelNameOfPublication>
+	<tns:labelNameOfPublication>Informatik-Spektrum, Band 48</tns:labelNameOfPublication>
 	<tns:labelToc>Inhaltsverzeichnis</tns:labelToc>
 	<tns:labelIssuePage>Ausgabe, Seite</tns:labelIssuePage>
 	<tns:sortCategories>false</tns:sortCategories>
+	<tns:requestIntervalMs>2000</tns:requestIntervalMs>
 </tns:inputSchema>
