@@ -92,6 +92,34 @@ class TocEntryTest {
     }
 
     @Test
+    void leadingZerosAreStrippedOnPageAndVolume() {
+        // Issue/page numbers must never carry leading zeros (e.g. "01" -> "1").
+        final TocEntry entry = new TocEntry(1);
+        entry.setPage("01");
+        entry.setVolume("007");
+        assertEquals("1", entry.getPageForXml());
+        assertEquals("7", entry.getVolumeForXml());
+    }
+
+    @Test
+    void leadingZeroStrippingHandlesRanges() {
+        final TocEntry entry = new TocEntry(1);
+        entry.setPage("01-13");
+        entry.setVolume("04-05");
+        assertEquals("1-13", entry.getPageForXml());
+        assertEquals("4-5", entry.getVolumeForXml());
+    }
+
+    @Test
+    void leadingZeroStrippingKeepsNonLeadingZeros() {
+        final TocEntry entry = new TocEntry(1);
+        entry.setPage("101");
+        entry.setVolume("0");
+        assertEquals("101", entry.getPageForXml());
+        assertEquals("0", entry.getVolumeForXml());
+    }
+
+    @Test
     void toStringJoinsFields() {
         final TocEntry entry = new TocEntry(1);
         entry.setTitle("T");

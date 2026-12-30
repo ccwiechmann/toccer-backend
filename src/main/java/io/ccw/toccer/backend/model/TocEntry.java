@@ -65,10 +65,11 @@ public class TocEntry implements Comparable<TocEntry> {
     }
 
     /**
-     * @param page value to store (upper-cased after unescaping)
+     * @param page value to store (upper-cased after unescaping; leading zeros
+     *             are stripped from its numeric segments)
      */
     public void setPage(String page) {
-        this.page = unescape(page).toUpperCase();
+        this.page = stripLeadingZeros(unescape(page)).toUpperCase();
     }
 
     /**
@@ -79,10 +80,11 @@ public class TocEntry implements Comparable<TocEntry> {
     }
 
     /**
-     * @param volume value to store (is unescaped)
+     * @param volume value to store (unescaped; leading zeros are stripped from
+     *               its numeric segments)
      */
     public void setVolume(String volume) {
-        this.volume = unescape(volume);
+        this.volume = stripLeadingZeros(unescape(volume));
     }
 
     /**
@@ -204,5 +206,23 @@ public class TocEntry implements Comparable<TocEntry> {
 
     private String escape(String input) {
         return StringEscapeUtils.escapeXml11(input);
+    }
+
+    /**
+     * Strips leading zeros from every numeric segment of the value, so that
+     * issue and page numbers are rendered without zero padding: {@code "01"}
+     * becomes {@code "1"} and {@code "01-13"} becomes {@code "1-13"}. Zeros
+     * that are not leading are preserved ({@code "101"} stays {@code "101"},
+     * {@code "0"} stays {@code "0"}).
+     *
+     * @param input value to normalize (may be {@code null})
+     * @return the value without leading zeros in its numeric segments,
+     *         or {@code null} if the input is {@code null}
+     */
+    private static String stripLeadingZeros(String input) {
+        if (input == null) {
+            return null;
+        }
+        return input.replaceAll("(^|\\D)0+(\\d+)", "$1$2");
     }
 }
